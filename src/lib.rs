@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use std::{fmt::Debug, ops::{Deref, DerefMut}};
+use std::{fmt::{Debug, Display}, ops::{Deref, DerefMut}};
 
 /// A wrapper struct that records a timestamp for whatever data you give it. The
 /// timestamp is recorded using both the system clock (via `chrono`) and a
@@ -66,6 +66,14 @@ where T: Debug {
             .field("monotonic_timestamp", &self.monotonic_timestamp)
             .field("data", &self.data)
             .finish()
+    }
+}
+
+impl<T> Display for Timestamped<T>
+where T: Display {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Timestamped {{ timestamp: {}, monotonic_timestamp: {:?}, data: {} }}",
+            self.timestamp, self.monotonic_timestamp, self.data)
     }
 }
 
