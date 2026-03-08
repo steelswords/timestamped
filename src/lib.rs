@@ -1,5 +1,8 @@
 use chrono::{DateTime, Utc};
-use std::{fmt::{Debug, Display}, ops::{Deref, DerefMut}};
+use std::{
+    fmt::{Debug, Display},
+    ops::{Deref, DerefMut},
+};
 
 /// A wrapper struct that records a timestamp for whatever data you give it. The
 /// timestamp is recorded using both the system clock (via `chrono`) and a
@@ -33,7 +36,7 @@ impl<T> Timestamped<T> {
         }
     }
 
-    /// Updtates the timestamp to the current time. Does not modify the underlying data.
+    /// Updates the timestamp to the current time. Does not modify the underlying data.
     /// (Mnemonic: Like the Unix `touch` command, which updates the timestamp of a file.)
     pub fn touch(&mut self) {
         self.monotonic_timestamp = std::time::Instant::now();
@@ -52,14 +55,18 @@ impl<T> Timestamped<T> {
 }
 
 impl<T> Default for Timestamped<T>
-where T: Default {
+where
+    T: Default,
+{
     fn default() -> Self {
         Self::new(T::default())
     }
 }
 
 impl<T> Debug for Timestamped<T>
-where T: Debug {
+where
+    T: Debug,
+{
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Timestamped")
             .field("timestamp", &self.timestamp)
@@ -70,15 +77,22 @@ where T: Debug {
 }
 
 impl<T> Display for Timestamped<T>
-where T: Display {
+where
+    T: Display,
+{
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "Timestamped {{ timestamp: {}, monotonic_timestamp: {:?}, data: {} }}",
-            self.timestamp, self.monotonic_timestamp, self.data)
+        write!(
+            f,
+            "Timestamped {{ timestamp: {}, monotonic_timestamp: {:?}, data: {} }}",
+            self.timestamp, self.monotonic_timestamp, self.data
+        )
     }
 }
 
 impl<T> Clone for Timestamped<T>
-where T: Clone {
+where
+    T: Clone,
+{
     fn clone(&self) -> Self {
         Self {
             data: self.data.clone(),
@@ -91,7 +105,9 @@ where T: Clone {
 impl<T> Copy for Timestamped<T> where T: Copy {}
 
 impl<T> PartialEq for Timestamped<T>
-where T: PartialEq {
+where
+    T: PartialEq,
+{
     fn eq(&self, other: &Self) -> bool {
         self.data == other.data && self.monotonic_timestamp == other.monotonic_timestamp
     }
@@ -111,7 +127,7 @@ impl<T> AsRef<T> for Timestamped<T> {
     }
 }
 
-impl <T> From<T> for Timestamped<T> {
+impl<T> From<T> for Timestamped<T> {
     fn from(value: T) -> Self {
         Self::new(value)
     }
@@ -123,7 +139,7 @@ impl<T> DerefMut for Timestamped<T> {
     }
 }
 
-impl <T> AsMut<T> for Timestamped<T> {
+impl<T> AsMut<T> for Timestamped<T> {
     fn as_mut(&mut self) -> &mut T {
         &mut self.data
     }
