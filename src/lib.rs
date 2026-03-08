@@ -52,6 +52,46 @@ impl<T> Timestamped<T> {
     pub fn monotonic_timestamp(&self) -> std::time::Instant {
         self.monotonic_timestamp
     }
+
+    /// Updates the timestamp of this instance to match the timestamp of another
+    /// `Timestamped` instance. Does *not* modify the underlying data.
+    pub fn update_timestamp_from(&mut self, other: &Self) {
+        self.monotonic_timestamp = other.monotonic_timestamp;
+        self.timestamp = other.timestamp;
+    }
+
+    /// Consumes the `Timestamped` instance and returns the underlying data,
+    /// discarding the timestamp.
+    pub fn into_inner(self) -> T {
+        self.data
+    }
+
+
+    /// A saturating version of `duration_since` that returns a zero duration if
+    /// the other timestamp is later than this one or there are any monotonicity
+    /// bugs.
+    pub fn duration_since_sat(&self, other_previous_timestamp: &Self) -> std::time::Duration {
+        self.monotonic_timestamp
+            .duration_since(other_previous_timestamp.monotonic_timestamp)
+    }
+
+    /// Returns the duration since this time and a previous other `Timestamped`
+    /// instance, or `None` if the duration comes up negative. This can hppen if
+    /// the other timestamp is later than this one, or if there are any
+    /// monotonicity bugs. (See
+    /// ["Monotonicity"](https://doc.rust-lang.org/std/time/struct.Instant.html#monotonicity) in
+    /// the documentation for [`std::time::Instant`] for more details.)
+    pub fn duration_since(&self, previous_other_timestamped: &Self) -> Option<std::time::Duration> {
+        self.monotonic_timestamp
+            .checked_duration_since(previous_other_timestamped.monotonic_timestamp)
+    }
+
+    /// Returns the duration until 
+    pub fn duration_until(&self, other_future_timestamped: &Self) -> Option<std::time::Duration> {
+        other_future_timestamped
+            .monotonic_timestamp
+            .checked_duration_since(self.monotonic_timestamp)
+    }
 }
 
 impl<T> Default for Timestamped<T>
