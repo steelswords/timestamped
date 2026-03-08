@@ -184,3 +184,29 @@ impl<T> AsMut<T> for Timestamped<T> {
         &mut self.data
     }
 }
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn test_timestamps_give_different_timestamps() {
+        let t1 = Timestamped::new(10);
+        let t2 = Timestamped::new(10);
+        assert_ne!(t1.timestamp(), t2.timestamp());
+        assert_ne!(t1.monotonic_timestamp(), t2.monotonic_timestamp());
+        assert_ne!(t1, t2);
+    }
+
+    #[test]
+    fn test_partial_eq_true_positive() {
+        let value: u32 = 1;
+        let t1 = Timestamped::new(value);
+        let mut t2 = Timestamped::new(value);
+        t2.update_timestamp_from(&t1);
+        assert_eq!(t1.data, t2.data);
+        assert_eq!(t1.monotonic_timestamp(), t2.monotonic_timestamp());
+        assert_eq!(t1.timestamp(), t2.timestamp());
+        assert_eq!(t1, t2);
+    }
+}
