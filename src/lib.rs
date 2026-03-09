@@ -66,7 +66,6 @@ impl<T> Timestamped<T> {
         self.data
     }
 
-
     /// A saturating version of `duration_since` that returns a zero duration if
     /// the other timestamp is later than this one or there are any monotonicity
     /// bugs.
@@ -86,7 +85,8 @@ impl<T> Timestamped<T> {
             .checked_duration_since(previous_other_timestamped.monotonic_timestamp)
     }
 
-    /// Returns the duration until 
+    /// Returns the duration until some other future timestamped instance, or `None`
+    /// if the duration comes up negative. See [`duration_since`] for more details.
     pub fn duration_until(&self, other_future_timestamped: &Self) -> Option<std::time::Duration> {
         other_future_timestamped
             .monotonic_timestamp
