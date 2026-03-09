@@ -2,6 +2,16 @@
 name = "timestamped"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
+description = "A crate that adds timestamping to any data type"
+repository = "https://github.com/steelswords/timestamped"
+readme = "README.md"
+homepage = "https://github.com/steelswords/timestamped"
+keywords = ["timeseries", "timestamp", "data", "sensor", "temporal"]
+categories = ["date-and-time", "science"]
+
+[badges.maintenance]
+status = 'actively-developed'
 
 [dependencies]
 chrono = "0.4.44"
