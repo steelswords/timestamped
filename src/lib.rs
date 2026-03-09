@@ -92,6 +92,39 @@ impl<T> Timestamped<T> {
             .monotonic_timestamp
             .checked_duration_since(self.monotonic_timestamp)
     }
+
+    /// Like [`duration_since_sat`] but for the future. Returns `None` if the
+    /// duration comes up negative or there are monotonicity bugs like those
+    /// described in [`duration_since`].
+    pub fn duration_until_sat(
+        &self,
+        other_future_timestamped: &Self,
+    ) -> Option<std::time::Duration> {
+        other_future_timestamped
+            .monotonic_timestamp
+            .checked_duration_since(self.monotonic_timestamp)
+    }
+
+    pub fn is_older_than(&self, other: &Self) -> bool {
+        self.monotonic_timestamp < other.monotonic_timestamp
+    }
+
+    pub fn is_newer_than(&self, other: &Self) -> bool {
+        self.monotonic_timestamp > other.monotonic_timestamp
+    }
+
+    /// Returns `true` if the two timestamps are within `max_duration` of each
+    /// other, barring any monotonicity bugs.
+    pub fn happened_within_x_of(&self, other: &Self, max_duration: std::time::Duration) -> bool {
+        let self_before_other = self.duration_until_sat(other);
+        let self_after_other = other.duration_until_sat(self);
+        match (self_before_other, self_after_other) {
+            (Some(_), Some(_)) => unreachable!(),
+            (Some(before), None) => before <= max_duration,
+            (None, Some(after)) => after <= max_duration,
+            (None, None) => false,
+        }
+    }
 }
 
 impl<T> Default for Timestamped<T>
