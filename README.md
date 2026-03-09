@@ -9,3 +9,37 @@ time difference comparisons.
 There are many edge cases around comparing times, but this crate seeks to
 address the majority of concerns while presenting a clean, elegant interface.
 Suggestions and contributions are welcome!
+
+# Examples
+```rust
+
+use timestamped::Timestamped;
+
+fn read_sensor_a() -> f64 {
+    20.0
+}
+
+#[derive(Default)]
+struct ImageData {
+    raw_image_data: Vec<u8>,
+    source: String,
+    file_path: std::path::PathBuf,
+}
+
+fn read_image_data() ->  {
+    ImageData::default()
+}
+
+fn main() {
+    let first_data_point = Timestamped::new(read_sensor_a());
+    let image_data = Timestamped::new(read_image_data());
+
+    println!("First data point: {:?}", first_data_point);
+    println!("Image data: {:?}", image_data);
+
+    assert!(image_data.happened_within_x_of(&first_data_point,
+        std::time::Duration::from_millis(200));
+
+    println!("The image was taken at {:?}", image_data.timestamp());
+}
+```
